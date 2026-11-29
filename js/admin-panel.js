@@ -200,6 +200,7 @@
   // Consultar un negocio y los catálogos necesarios para los formularios
   // ==========================================
   async function cargarRestaurante(id) {
+    window.MesaAdminAsistente?.vincularRestaurante(null);
     controlador?.abort();
     controlador = new AbortController();
     const signal = controlador.signal;
@@ -252,6 +253,7 @@
         archivar: (recurso, registro) =>
           archivarRecurso(contexto, recurso, registro),
       };
+      if (!clasico) window.MesaAdminAsistente?.vincularRestaurante(contexto);
       mostrarSelector(contexto.restaurante);
       mostrarNavegacion();
       if (!clasico) {
@@ -345,6 +347,8 @@
     const actual = ++operacion;
     controlador?.abort();
     contexto = null;
+    window.MesaAdminAsistente?.limpiarHistoriales();
+    window.MesaAdminAsistente?.vincularRestaurante(null);
     U.estado.cambios = false;
     mostrarCuenta(usuario);
     if (!usuario || usuario.role !== "RESTAURANT_ADMIN") {
