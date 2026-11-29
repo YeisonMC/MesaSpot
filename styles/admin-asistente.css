@@ -1,0 +1,117 @@
+/* El panel usa los controles y tamaños del chat del cliente. */
+dialog.owner-assistant {
+  inset-block-start: auto;
+  inset-inline-start: auto;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+}
+dialog.owner-assistant:not([open]) { display: none; }
+dialog.owner-assistant::backdrop { background: transparent; backdrop-filter: none; }
+.owner-assistant .assistant-icon-button[aria-pressed="true"] {
+  color: var(--accent-dark);
+  background: var(--soft);
+}
+.owner-assistant .assistant-input { width: 0; }
+.owner-assistant .assistant-form { margin: 0; }
+.owner-assistant .assistant-content { align-content: start; }
+.owner-assistant .assistant-start > span { flex: 1; }
+.owner-assistant-body, .owner-assistant-form, .owner-assistant-output {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+.owner-assistant :is(p, strong, label) { overflow-wrap: anywhere; }
+.owner-assistant [hidden] { display: none !important; }
+.owner-assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.owner-assistant .owner-button { min-height: 44px; }
+.owner-assistant-card, .owner-assistant fieldset {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.owner-assistant-card > * + * { margin-top: 7px; }
+.owner-assistant-sede {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 10px;
+  padding-block: 8px;
+}
+.owner-assistant-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; }
+@media (max-width: 600px) {
+  dialog.owner-assistant {
+    inset: calc(var(--assistant-viewport-top, 0px) + 8px) 8px auto;
+    width: auto;
+    height: calc(var(--assistant-viewport-height, 100dvh) - 16px);
+  }
+  .owner-assistant :is(input, textarea, select) { font-size: 16px; }
+}
+.owner-assistant-shortcuts summary {
+  cursor: pointer;
+  color: var(--accent-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+.owner-assistant-shortcuts .assistant-starts { margin-top: 10px; }
+.owner-assistant-shortcuts.is-initial summary { display: none; }
+.owner-assistant-turn { display: grid; gap: 10px; min-width: 0; }
+.owner-assistant-turn > p:empty { display: none; }
+.owner-assistant-reservation {
+  background: #fff;
+  padding: 14px;
+}
+.owner-assistant-reservation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+.owner-assistant-reservation-head strong { color: var(--ink); display: block; }
+.owner-assistant-reservation-head p { font-size: 12px; }
+.owner-assistant-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #e9f5ea;
+  color: #215b32;
+  font-size: 11px;
+  font-weight: 700;
+}
+.owner-assistant-status.is-cancelled { background: #fbece9; color: #96382c; }
+.owner-assistant-reservation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.owner-assistant-reservation-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--assistant-muted);
+  font-size: 12px;
+}
+.owner-assistant-reservation-grid dd {
+  margin: 3px 0 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.owner-assistant-reservation dt svg, .owner-assistant-status svg { width: 14px; height: 14px; }
+.owner-assistant-reservation dt svg { color: var(--accent-dark); }
+.owner-assistant-payment { border-top: 1px solid var(--line); padding-top: 10px; }
+.owner-assistant-reservation > .owner-muted { font-size: 12px; }
+.owner-assistant-reservation > a { margin-top: 10px; }

@@ -122,9 +122,11 @@
     }
 
     const principal = locales.find((local) => local._id === contexto.restaurante?.mainBranchId);
+    const codigoInicial = new URLSearchParams(location.search).get("codigoReserva") || "";
+    let abrirCodigoInicial = /^MS-[A-F0-9]{10}$/i.test(codigoInicial);
     const estado = {
       estadoReserva: "",
-      codigo: "",
+      codigo: abrirCodigoInicial ? codigoInicial : "",
       fecha: obtenerFechaHoyEnLima(),
       localId: (principal || locales[0])._id,
       pagina: 1,
@@ -159,7 +161,7 @@
     contenedorPestanas.setAttribute("role", "tablist");
     contenedorPestanas.setAttribute("aria-label", "Estado de la reserva");
     // Los controles se ordenan igual para navegación visual y con teclado.
-    const campoCodigo = U.campo(tarjetaFiltros, "codigo", "Código de reserva (todos los locales y fechas)", "", {
+    const campoCodigo = U.campo(tarjetaFiltros, "codigo", "Código de reserva (todos los locales y fechas)", estado.codigo, {
       tipo: "search",
       maxLength: 100,
     });
@@ -278,6 +280,11 @@
         estado.meta = respuesta.meta;
         renderizarPestanas(respuesta.meta?.counts);
         renderizarReservasDelDia();
+        if (abrirCodigoInicial) {
+          abrirCodigoInicial = false;
+          const reserva = estado.reservas.find(item => item.code === codigoInicial);
+          if (reserva) mostrarDetalleReserva(reserva.code);
+        }
         if (
           estado.codigoDetalle &&
           !estado.reservas.some((reserva) => reserva.code === estado.codigoDetalle)
