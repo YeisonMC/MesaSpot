@@ -443,6 +443,7 @@
       );
       const lista = U.crearElemento("dl");
       const precio = reserva.pricing || {};
+      const pagadaEnStripe = reserva.payment?.status === "TEST_PAID";
       const local = reserva.branch || {};
       const banda = U.crearElemento("div", "owner-reserva-banda");
       banda.append(MesaIcons.icon("calendar-check"), U.crearElemento("strong", "", reserva.code), crearInsigniaEstado(reserva.status));
@@ -467,13 +468,14 @@
       agregarDatoDetalle(lista, "Saldo pendiente", U.dinero(precio.balanceDueCents), "", "wallet");
       agregarDatoDetalle(
         lista,
-        "Adelanto informativo" + (precio.advancePercent ? " (" + precio.advancePercent + " %)" : ""),
+        (pagadaEnStripe ? "Adelanto de prueba confirmado" : "Adelanto informativo") +
+          (precio.advancePercent ? " (" + precio.advancePercent + " %)" : ""),
         U.dinero(precio.advanceCents),
       );
       agregarDatoDetalle(
         lista,
         "Método de pago",
-        (METODOS_PAGO[reserva.payment?.method] || "No informado") + " · pago sin verificar",
+        (METODOS_PAGO[reserva.payment?.method] || "No informado") + (pagadaEnStripe ? " · Stripe en modo prueba" : " · pago sin verificar"),
         "is-ancho",
       );
 

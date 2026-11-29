@@ -907,3 +907,5 @@ body:not(.aos-ready) [data-aos] {
     transform: none !important;
   }
 }
+
+.footer-complaints { display: block; width: 183px; max-width: 100%; height: auto; }
