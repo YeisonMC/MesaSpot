@@ -628,7 +628,8 @@
       const importes = crear("dl", "owner-assistant-reservation-grid owner-assistant-payment");
       importes.append(crearDatoDeReserva("receipt", "Total", U.dinero(reserva.pricing.totalCents)),
         crearDatoDeReserva("wallet", "Adelanto previsto", U.dinero(reserva.pricing.advanceCents)));
-      tarjeta.append(importes, crear("p", "owner-muted", "Pago sin verificar"));
+      const estadoDePago = reserva.payment?.status === "TEST_PAID" ? "Adelanto confirmado en Stripe (modo prueba)" : "Pago sin verificar";
+      tarjeta.append(importes, crear("p", "owner-muted", estadoDePago));
     }
 
     const url = new URL(location.href);

@@ -43,6 +43,9 @@
     botonConfirmar: seleccionar("#confirmReservation"),
 
     errorReserva: seleccionar("#rv-error-reserva"),
+    estadoStripe: seleccionar("#rv-checkout-status"),
+    mensajeStripe: seleccionar("#rv-checkout-mensaje"),
+    reintentarStripe: seleccionar("#rv-reintentar-stripe"),
   };
 
   const parametros = new URLSearchParams(window.location.search);
@@ -60,6 +63,8 @@
   let initialized = false;
   let availabilityLoading = false;
   let submitting = false;
+  let sesionStripe = parametros.get("stripe") === "completado" ? parametros.get("session_id") : null;
+  let verificandoStripe = false;
 
   // ==========================================
   // Utilidades
@@ -131,11 +136,11 @@
     const nombres = {
       YAPE: "Yape",
       PLIN: "Plin",
-      CARD: "Tarjeta",
+      CARD: "Tarjeta de débito o crédito",
       BANK_TRANSFER: "Transferencia bancaria",
     };
 
-    return nombres[metodo] || metodo;
+    return nombres[metodo] || "No informado";
   }
 
   function obtenerMesaSeleccionada() {
@@ -277,74 +282,25 @@
     elementos.resumenPersonas.textContent =
       `${personas} personas`;
 
-    const panelPago = seleccionar(
-      "#panel3 .rv-cols > aside.rv-sum"
-    );
-
-    if (!panelPago) return;
-
-    const filas = panelPago.querySelectorAll(
-      ":scope > .rv-row"
-    );
-
-    const filasTotales = panelPago.querySelectorAll(
-      ".rv-total.rv-total-col .rv-row"
-    );
-
     const totalElemento = seleccionar("#rv-total-reserva");
     const adelantoElemento = seleccionar("#rv-pago-adelanto");
     const saldoElemento = seleccionar("#rv-pago-saldo");
     const adelantoLabel = seleccionar("#rv-pago-adelanto-label");
 
-    const pagoFecha = seleccionar("#rv-pago-fecha");
-    const pagoHora = seleccionar("#rv-pago-hora");
-    const pagoPersonas = seleccionar("#rv-pago-personas");
+    const mesa = obtenerMesaSeleccionada();
+    const mesaTexto = mesa ? "Mesa " + mesa : "Por seleccionar";
+    ponerTexto("#rv-resumen-mesa", mesaTexto);
+    ponerTexto("#rv-pago-mesa", mesaTexto);
+    ponerTexto("#rv-pago-fecha", formatearFecha(fecha));
+    ponerTexto("#rv-pago-hora", hora || "Por seleccionar");
+    ponerTexto("#rv-pago-personas", `${personas} personas`);
 
-    if (pagoFecha) {
-      pagoFecha.textContent = formatearFecha(fecha);
-    }
-
-    if (pagoHora) {
-      pagoHora.textContent = hora || "Por seleccionar";
-    }
-
-    if (pagoPersonas) {
-      pagoPersonas.textContent = `${personas} personas`;
-    }
-
-    if (filas[0]) {
-      filas[0].lastElementChild.textContent =
-        formatearFecha(fecha);
-    }
-
-    if (filas[1]) {
-      filas[1].lastElementChild.textContent =
-        hora || "Por seleccionar";
-    }
-
-    if (filas[2]) {
-      filas[2].lastElementChild.textContent =
-        `${personas} personas`;
-    }
-
+    // ==========================================
+    // Restablecer los importes cuando falta disponibilidad
+    // ==========================================
     function limpiarImportes() {
       elementos.adelanto.textContent = "Por calcular";
       elementos.porcentaje.textContent = "";
-
-      if (filas[3]) {
-        filas[3].lastElementChild.textContent = "Por calcular";
-      }
-
-      if (filasTotales[0]) {
-        filasTotales[0].lastElementChild.textContent =
-          "Por calcular";
-      }
-
-      if (filasTotales[1]) {
-        filasTotales[1].lastElementChild.textContent =
-          "Por calcular";
-      }
-
       if (totalElemento) totalElemento.textContent = "Por calcular";
       if (adelantoElemento) adelantoElemento.textContent = "Por calcular";
       if (saldoElemento) saldoElemento.textContent = "Por calcular";
@@ -384,24 +340,6 @@
 
     elementos.porcentaje.textContent =
       `(${porcentajeAdelanto}% del total)`;
-
-    if (filas[3]) {
-      filas[3].lastElementChild.textContent =
-        MesaUI.money(total);
-    }
-
-    if (filasTotales[0]) {
-      filasTotales[0].firstElementChild.textContent =
-        `Adelanto (${porcentajeAdelanto}%)`;
-
-      filasTotales[0].lastElementChild.textContent =
-        MesaUI.money(adelanto);
-    }
-
-    if (filasTotales[1]) {
-      filasTotales[1].lastElementChild.textContent =
-        MesaUI.money(saldo);
-    }
 
     if (totalElemento) {
       totalElemento.textContent = MesaUI.money(total);
@@ -788,6 +726,14 @@
   }
 
   // ==========================================
+  // Actualizar un campo de los resúmenes de reserva
+  // ==========================================
+  function ponerTexto(selector, valor, alternativo = "--") {
+    const elemento = seleccionar(selector);
+    if (elemento) elemento.textContent = valor ?? alternativo;
+  }
+
+  // ==========================================
   // Mostrar confirmación del backend
   // ==========================================
 
@@ -797,13 +743,6 @@
     const pricing = reserva.pricing || {};
     const payment = reserva.payment || {};
 
-    const ponerTexto = (selector, valor, alternativo = "--") => {
-      const elemento = seleccionar(selector);
-
-      if (elemento) {
-        elemento.textContent = valor ?? alternativo;
-      }
-    };
 
     ponerTexto(
       "#rv-confirmacion-restaurante",
@@ -861,9 +800,7 @@
 
     ponerTexto(
       "#rv-confirmacion-pago",
-      payment.status === "NOT_VERIFIED"
-        ? "Adelanto sin verificar"
-        : payment.status
+      payment.status === "TEST_PAID" ? "Adelanto confirmado en Stripe (modo prueba)" : "Adelanto sin verificar"
     );
 
     ponerTexto(
@@ -918,7 +855,7 @@
   // ==========================================
 
   async function confirmarReserva() {
-    if (submitting) return;
+    if (submitting || sesionStripe) return;
 
     limpiarError();
 
@@ -952,7 +889,7 @@
 
     submitting = true;
     boton.disabled = true;
-    boton.textContent = "Registrando reserva...";
+    boton.textContent = metodo === "CARD" ? "Abriendo Stripe…" : "Registrando reserva…";
 
     try {
       await MesaAuth.ready;
@@ -973,11 +910,18 @@
         encodeURIComponent(selectedBranch._id) +
         "/reservations";
 
-      const respuesta = await MesaAPI.request(path, {
+      const respuesta = await MesaAPI.request(path + (metodo === "CARD" ? "/stripe" : ""), {
         method: "POST",
         authenticated: true,
         body: payload,
       });
+
+      if (metodo === "CARD") {
+        const url = new URL(respuesta.data.url);
+        if (url.origin !== "https://checkout.stripe.com") throw new Error("Stripe no devolvió una URL válida.");
+        window.location.assign(url.href);
+        return;
+      }
 
       const reserva = respuesta.data || respuesta;
 
@@ -1030,7 +974,63 @@
       submitting = false;
 
       boton.disabled = false;
-      boton.textContent = "Confirmar reserva";
+      actualizarBotonDePago();
+    }
+  }
+
+  // ==========================================
+  // Mostrar la acción correspondiente al método de pago
+  // ==========================================
+  function actualizarBotonDePago() {
+    if (submitting) return;
+    elementos.botonConfirmar.disabled = Boolean(sesionStripe);
+    elementos.botonConfirmar.textContent = obtenerMetodoPago() === "CARD" ? "Continuar a Stripe" : "Confirmar reserva";
+  }
+
+  // ==========================================
+  // Quitar los parámetros de Stripe una vez procesado el retorno
+  // ==========================================
+  function limpiarRetornoStripe() {
+    sesionStripe = null;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("stripe");
+    url.searchParams.delete("session_id");
+    history.replaceState(null, "", url);
+    actualizarBotonDePago();
+  }
+
+  // ==========================================
+  // Verificar el pago de prueba al regresar desde Stripe
+  // ==========================================
+  async function verificarRetornoStripe() {
+    if (!sesionStripe || verificandoStripe || !initialized) return;
+    verificandoStripe = true;
+    elementos.estadoStripe.hidden = false;
+    elementos.reintentarStripe.hidden = true;
+    elementos.mensajeStripe.textContent = "Verificando el adelanto de prueba…";
+    actualizarBotonDePago();
+    try {
+      await MesaAuth.ready;
+      if (!MesaAPI.session?.user) {
+        elementos.mensajeStripe.textContent = "Inicia sesión para consultar la confirmación de Stripe.";
+        MesaAuth.open("login");
+        return;
+      }
+      const { data } = await MesaAPI.request("/reservations/stripe/confirm", {
+        method: "POST", authenticated: true, body: { sessionId: sesionStripe },
+      });
+      mostrarConfirmacion(data);
+      limpiarRetornoStripe();
+      elementos.estadoStripe.hidden = true;
+    } catch (error) {
+      elementos.mensajeStripe.textContent = error.status === 503
+        ? "La confirmación sigue en proceso. Intenta verificarla nuevamente en unos segundos."
+        : error.message || "No pudimos verificar el adelanto de prueba.";
+      if ([400, 404, 410].includes(error.status)) limpiarRetornoStripe();
+      if (error.status === 401) MesaAuth.open("login");
+    } finally {
+      verificandoStripe = false;
+      elementos.reintentarStripe.hidden = !sesionStripe;
     }
   }
 
@@ -1147,6 +1147,7 @@
   elementos.mesas.addEventListener("change", (event) => {
     if (event.target.matches(".rv-mesa-in")) {
       selectedTableNumber = obtenerMesaSeleccionada();
+      actualizarResumen();
       mostrarMensaje("");
     }
   });
@@ -1155,11 +1156,16 @@
   // Actualizar disponibilidad al iniciar sesión
   // ==========================================
 
-  window.addEventListener("mesa:session", () => {
-    if (initialized && MesaAPI.session?.user) {
-      cargarDisponibilidad(elementos.fecha.value);
-    }
-  });
+  window.addEventListener("mesa:session", alCambiarSesion);
+
+  // ==========================================
+  // Retomar la verificación o la disponibilidad al iniciar sesión
+  // ==========================================
+  function alCambiarSesion() {
+    if (!initialized || !MesaAPI.session?.user) return;
+    if (sesionStripe) verificarRetornoStripe();
+    else cargarDisponibilidad(elementos.fecha.value);
+  }
 
   // ==========================================
   // Cargar restaurante y sedes
@@ -1208,6 +1214,15 @@
 
       initialized = true;
 
+      if (sesionStripe) {
+        await verificarRetornoStripe();
+        return;
+      }
+      if (parametros.get("stripe") === "cancelado") {
+        limpiarRetornoStripe();
+        elementos.estadoStripe.hidden = false;
+        elementos.mensajeStripe.textContent = "Saliste de Stripe sin confirmar el adelanto. Puedes seleccionar una mesa y volver a intentarlo.";
+      }
       await cargarDisponibilidad(elementos.fecha.value);
 
       actualizarResumen();
@@ -1227,6 +1242,9 @@
     }
   }
 
+  document.querySelectorAll(".rv-met-in").forEach((control) => control.addEventListener("change", actualizarBotonDePago));
+  elementos.reintentarStripe.addEventListener("click", verificarRetornoStripe);
+  actualizarBotonDePago();
   cargarDatosIniciales();
 
 })();

@@ -65,7 +65,6 @@ label.button,label.rv-ghost{cursor:pointer}
 .rv-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3efeb;font-size:14px}
 .rv-row span:first-child{color:var(--muted)}
 .rv-pill{display:none;background:var(--soft);color:var(--accent);font-weight:700;padding:2px 12px;border-radius:30px;font-size:13px}
-.rv-flow:has(#m1:checked) .pm1,.rv-flow:has(#m3:checked) .pm3,.rv-flow:has(#m4:checked) .pm4{display:inline}
 .rv-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:16px;background:var(--soft);border-radius:12px;font-weight:700}
 .rv-total strong{font:800 26px var(--heading);color:var(--accent)}
 .rv-total small{display:block;color:var(--muted);font-weight:400;text-align:right}
@@ -73,7 +72,7 @@ label.button,label.rv-ghost{cursor:pointer}
 /* Paso 3 */
 .rv-note{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:13px 16px;margin-bottom:22px}
 .rv-note b{color:var(--accent)}
-.rv-methods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 20px}
+.rv-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 20px}
 .rv-method{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:18px 8px;font-weight:600;font-size:14px;cursor:pointer;transition:border-color .2s}
 .rv-method img{height:44px;width:auto;max-width:100%;object-fit:contain}
 .rv-method svg{width:44px;height:44px;color:var(--ink);stroke-width:1.6}
@@ -87,7 +86,7 @@ img.rv-qr{width:150px;height:150px;object-fit:contain;background:#fff;border:1px
 .rv-hint{color:var(--muted);font-size:14px;margin:0 0 16px}
 .rv-pago{display:none}
 .rv-flow:has(#mt1:checked) .pg-yape,.rv-flow:has(#mt2:checked) .pg-plin,
-.rv-flow:has(#mt3:checked) .pg-tarjeta,.rv-flow:has(#mt4:checked) .pg-transf{display:block}
+.rv-flow:has(#mt3:checked) .pg-tarjeta{display:block}
 .rv-pay-body{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .rv-qr{width:112px;height:112px;border-radius:8px;background:repeating-conic-gradient(#2c2825 0 25%,#fff 0 50%) 0 0/16px 16px}
 .rv-pay small{display:block;margin-bottom:6px;color:var(--muted);font-weight:600}
@@ -148,3 +147,6 @@ img.rv-qr{width:150px;height:150px;object-fit:contain;background:#fff;border:1px
 .rv-total-col .rv-row{border:0}
 .rv-total-col .rv-row:first-child{padding-top:0}
 .rv-total-col .rv-row:last-child{padding-bottom:0}
+.rv-pill.rv-pill-selected{display:inline-block}
+.rv-demo-qr{display:block;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+.rv-checkout-status:not([hidden]){display:grid;gap:10px;justify-items:start;padding:12px 15px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}

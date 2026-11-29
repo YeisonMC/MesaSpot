@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="10" fill="#fff"/>
+  <path d="M14 14h28v28H14zm64 0h28v28H78zM14 78h28v28H14z" fill="none" stroke="#292522" stroke-width="6"/>
+  <path fill="#292522" d="M22 22h12v12H22zm64 0h12v12H86zM22 86h12v12H22zm29-72h12v8H51zm8 16h10v10H59zM14 51h12v10H14zm20-2h10v12H34zm18 33h10v12H52zm15 15h12v9H67zm14-17h10v10H81zm15 13h10v13H96zm1-43h9v11h-9z"/>
+  <rect x="10" y="48" width="100" height="24" rx="5" fill="#a83f20"/>
+  <text x="60" y="65" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700">DEMO</text>
+</svg>

@@ -15,6 +15,9 @@
     paginate: mostrarPaginacion,
   } = MesaUI;
   const { icon: crearIcono } = MesaIcons;
+  const metodosDePago = {
+    YAPE: "Yape", PLIN: "Plin", CARD: "Tarjeta de débito o crédito", BANK_TRANSFER: "Transferencia bancaria",
+  };
   const grupos = [
     ["UPCOMING", "Próximas", "calendar-days"],
     ["PAST", "Historial", "history"],
@@ -52,7 +55,11 @@
       ["Teléfono de contacto", reserva.contactPhone],
       ["Correo de confirmación", reserva.contactEmail],
       ["Total de la reserva", mostrarImporte(reserva.pricing?.totalCents)],
-      ["Adelanto sin verificar", mostrarImporte(reserva.pricing?.advanceCents)],
+      ["Método de pago", metodosDePago[reserva.payment?.method] || "No informado"],
+      [
+        reserva.payment?.status === "TEST_PAID" ? "Adelanto confirmado en Stripe (modo prueba)" : "Adelanto sin verificar",
+        mostrarImporte(reserva.pricing?.advanceCents),
+      ],
       ["Saldo pendiente", mostrarImporte(reserva.pricing?.balanceDueCents)],
     ];
     for (const [etiqueta, valor] of campos) {

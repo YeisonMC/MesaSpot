@@ -131,6 +131,11 @@
       <!-- ======================================
            PASO 1: SELECCIÓN DE MESA
       ======================================= -->
+      <div class="rv-checkout-status" id="rv-checkout-status" hidden>
+        <p id="rv-checkout-mensaje" role="status"></p>
+        <button type="button" class="rv-ghost" id="rv-reintentar-stripe" hidden>Verificar pago de prueba</button>
+      </div>
+
       <div class="rv-panel" id="panel1">
         <h2>Selecciona tu mesa</h2>
         <p class="rv-sub">Elige la mesa que prefieras según la disponibilidad.</p>
@@ -253,11 +258,7 @@
 
             <div class="rv-row">
               <span>Mesa seleccionada</span>
-              <span>
-                <span class="rv-pill pm1">Mesa 1</span>
-                <span class="rv-pill pm3">Mesa 3</span>
-                <span class="rv-pill pm4">Mesa 4</span>
-              </span>
+              <span class="rv-pill rv-pill-selected" id="rv-resumen-mesa">Por seleccionar</span>
             </div>
 
             <div class="rv-row">
@@ -305,8 +306,8 @@
             <div class="rv-note">
               <i data-lucide="info" aria-hidden="true" class="rv-note-ic"></i>
               <span>
-                <b>Importante:</b> MesaSpot registrará tu método de pago.
-                El pago no se procesa ni se verifica desde esta plataforma.
+                <b>Modo prueba:</b> Stripe procesa el adelanto de prueba con tarjeta.
+                Yape y Plin solo registran el método elegido.
               </span>
             </div>
 
@@ -336,45 +337,36 @@
                 <span>Tarjeta de débito o crédito</span>
               </label>
 
-              <input class="sr-only rv-met-in" type="radio" name="metodo" id="mt4" value="BANK_TRANSFER" />
-              <label class="rv-method" for="mt4">
-                <i data-lucide="landmark" aria-hidden="true"></i>
-                <span>Transferencia bancaria</span>
-              </label>
             </div>
 
             <div class="rv-pay">
               <div class="rv-pago pg-yape">
                 <h3>Yape</h3>
                 <p class="rv-hint">
-                  Has seleccionado Yape como método de pago.
+                  QR de demostración. Puedes confirmar la reserva sin realizar un pago.
                 </p>
+                <img class="rv-demo-qr" src="../../assets/qr-pago-demo.svg" alt="QR ilustrativo, no válido para pagos" width="116" height="116" />
               </div>
 
               <div class="rv-pago pg-plin">
                 <h3>Plin</h3>
                 <p class="rv-hint">
-                  Has seleccionado Plin como método de pago.
+                  QR de demostración. Puedes confirmar la reserva sin realizar un pago.
                 </p>
+                <img class="rv-demo-qr" src="../../assets/qr-pago-demo.svg" alt="QR ilustrativo, no válido para pagos" width="116" height="116" />
               </div>
 
               <div class="rv-pago pg-tarjeta">
                 <h3>Tarjeta de débito o crédito</h3>
                 <p class="rv-hint">
-                  Has seleccionado tarjeta como método de pago.
+                  Te llevaremos a Stripe Checkout para probar el pago del adelanto.
                 </p>
                 <p class="rv-hint">
-                  No ingreses datos de tarjeta en MesaSpot. Esta plataforma
-                  no procesa información bancaria.
+                  Usa una tarjeta de prueba en Stripe. No se realizarán cargos reales.
                 </p>
               </div>
 
-              <div class="rv-pago pg-transf">
-                <h3>Transferencia bancaria</h3>
-                <p class="rv-hint">
-                  Has seleccionado transferencia bancaria como método de pago.
-                </p>
-              </div>
+
             </div>
           </div>
 
@@ -383,11 +375,7 @@
 
             <div class="rv-row">
               <span>Mesa seleccionada</span>
-              <span>
-                <span class="rv-pill pm1">Mesa 1</span>
-                <span class="rv-pill pm3">Mesa 3</span>
-                <span class="rv-pill pm4">Mesa 4</span>
-              </span>
+              <span class="rv-pill rv-pill-selected" id="rv-pago-mesa">Por seleccionar</span>
             </div>
 
             <div class="rv-row">
@@ -424,6 +412,8 @@
           </aside>
         </div>
 
+        <p id="rv-error-reserva" role="alert" aria-live="assertive" hidden></p>
+
         <div class="rv-actions">
           <button type="button" class="rv-ghost" id="back2">Volver</button>
           <button type="button" class="button" id="confirmReservation">
@@ -431,7 +421,6 @@
           </button>
         </div>
 
-        <p id="rv-error-reserva" role="alert" aria-live="assertive" hidden></p>
       </div>
 
       <!-- ======================================
@@ -639,7 +628,7 @@
 
       <div class="footer-bottom">
         <p>© 2026 MesaSpot. Diseñado con pasión gastronómica.</p>
-        <p>Hecho en la clase :3</p>
+        <img class="footer-complaints" src="../../assets/libro-reclamaciones.svg" alt="Libro de Reclamaciones" width="183" height="51" loading="lazy" />
       </div>
     </div>
   </footer>
