@@ -135,11 +135,8 @@
   }
   .header
     .header-actions
-    > :is([data-account], .notifications, .header-divider, .header-admin) {
+    > :is([data-account], .notifications, .header-divider) {
     display: none;
-  }
-  .header .account-dropdown .account-admin-option {
-    display: flex;
   }
   .header .navigation,
   .header.menu-open .navigation {

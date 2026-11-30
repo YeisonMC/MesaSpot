@@ -80,13 +80,6 @@
 .account-logout {
   color: var(--accent);
 }
-.header-admin {
-  font-size: 12px;
-  padding: 10px;
-}
-.header .account-dropdown .account-admin-option {
-  display: none;
-}
 @keyframes account-open {
   from {
     opacity: 0;
@@ -108,12 +101,6 @@
   .account-avatar {
     width: 32px;
     height: 32px;
-  }
-  .header-admin {
-    display: none;
-  }
-  .header .account-dropdown .account-admin-option {
-    display: flex;
   }
 }
 @media (max-width: 800px) {

@@ -215,8 +215,10 @@
     const menu = crearElemento("div", "account-dropdown");
     menu.id = "account-dropdown";
     menu.hidden = true;
-    const profile =
-      user.role === "CLIENT"
+    const esDueno = user.role === "RESTAURANT_ADMIN";
+    const opcionDeCuenta = esDueno
+      ? crearEnlace("Administrar", rutaDePagina("administracion.html"), "account-option")
+      : user.role === "CLIENT"
         ? crearEnlace(
             "Mi perfil",
             rutaDePagina("perfil.html"),
@@ -230,8 +232,7 @@
             },
             "account-option",
           );
-    profile.prepend(MesaIcons.icon("user-round"));
-    profile.dataset.sessionAction = "profile";
+    opcionDeCuenta.prepend(MesaIcons.icon(esDueno ? "layout-dashboard" : "user-round"));
     const logout = crearBoton(
       "Cerrar sesión",
       () => {
@@ -242,26 +243,8 @@
     );
     logout.dataset.sessionAction = "logout";
     logout.prepend(MesaIcons.icon("log-out"));
-    menu.append(profile, logout);
+    menu.append(opcionDeCuenta, logout);
     account.append(trigger, menu);
-    if (user.role === "RESTAURANT_ADMIN") {
-      // En móvil el acceso administrativo permanece dentro del menú de cuenta.
-      const compactAdmin = crearEnlace(
-        "Administrar",
-        rutaDePagina("administracion.html"),
-        "account-option account-admin-option",
-      );
-      compactAdmin.prepend(MesaIcons.icon("layout-dashboard"));
-      menu.insertBefore(compactAdmin, logout);
-      const admin = crearEnlace(
-        "Administrar",
-        rutaDePagina("administracion.html"),
-        "button header-admin",
-      );
-      admin.prepend(MesaIcons.icon("layout-dashboard"));
-      admin.dataset.sessionAction = "admin";
-      actions.append(admin);
-    }
     actions.append(account);
   }
   document.addEventListener("click", (event) => {
