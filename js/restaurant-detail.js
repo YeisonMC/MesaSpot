@@ -337,14 +337,14 @@
       restaurant,
       branches,
       selectedBranch,
-      onPublished: actualizarCalificaciones,
+      onPublished: () => actualizarCalificaciones(),
     });
   }
   // ==========================================
   // Consultar y actualizar el resumen de calificaciones
   // ==========================================
-  async function actualizarCalificaciones() {
-    const { data } = await MesaAPI.request(rutaDelRestaurante());
+  async function actualizarCalificaciones(datos) {
+    const data = datos || (await MesaAPI.request(rutaDelRestaurante())).data;
     restaurant.ratingSummary = data.ratingSummary;
     seleccionar("#detail-rating").textContent = data.ratingSummary.reviewCount
       ? data.ratingSummary.overall.toFixed(1) +
@@ -353,13 +353,21 @@
         " reseñas)"
       : "Sin reseñas todavía";
   }
+  const ficha = seleccionar("main");
+  const zonaDeCarga = crearElemento("div", "container detail-skeleton-host");
+  zonaDeCarga.hidden = true;
+  ficha.prepend(zonaDeCarga);
+
   // Recupera el restaurante y sus recursos desde la API antes de mostrar la ficha.
   // ==========================================
   // Cargar la ficha y los recursos asociados
   // ==========================================
   async function cargarFichaDelRestaurante() {
     const status = seleccionar("#detail-load-status");
-    mostrarEstado(status, "Cargando restaurante…");
+    status.replaceChildren();
+    zonaDeCarga.hidden = false;
+    ficha.classList.add("loading-detail");
+    const terminarCarga = MesaUI.skeleton(zonaDeCarga, "Cargando restaurante…", { tipo: "ficha" });
     try {
       const id = new URLSearchParams(location.search).get("id");
       if (!id)
@@ -407,7 +415,7 @@
       aboutImage.replaceWith(
         crearImagen(restaurant.thumbnailPhoto?.url, restaurant.name),
       );
-      await actualizarCalificaciones();
+      await actualizarCalificaciones(data);
       const results = await Promise.allSettled([
         MesaAPI.all(rutaDelRestaurante() + "/branches"),
         MesaAPI.all(rutaDelRestaurante() + "/photos"),
@@ -444,13 +452,18 @@
         );
       status.replaceChildren();
       initialized = true;
-      await MesaAuth.ready;
-      await mostrarResenasDelRestaurante();
     } catch (error) {
       seleccionar("#restaurant-title").textContent =
         "Restaurante no disponible";
       mostrarEstado(status, error.message, cargarFichaDelRestaurante);
+      return;
+    } finally {
+      terminarCarga();
+      ficha.classList.remove("loading-detail");
+      zonaDeCarga.hidden = true;
     }
+    await MesaAuth.ready;
+    await mostrarResenasDelRestaurante();
   }
   seleccionar("#all-locations")?.addEventListener("click", () => {
     seleccionar("#locations-list").classList.toggle("expanded");

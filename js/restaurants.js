@@ -15,6 +15,7 @@
   const grid = seleccionar("#restaurant-grid");
   if (!grid) return;
   const home = !document.body.dataset.page;
+  const size = home ? 8 : 6;
   const form = home
     ? seleccionar("#search-form")
     : seleccionar("#filters-form");
@@ -65,7 +66,6 @@
   // Mostrar las tarjetas de la página de resultados
   // ==========================================
   function mostrarResultados() {
-    const size = home ? 9 : 6;
     const pages = Math.ceil(records.length / size);
     page = Math.max(1, Math.min(page, pages || 1));
     grid.replaceChildren(
@@ -99,8 +99,10 @@
     errorBox.replaceChildren();
     seleccionar("#empty-state").hidden = true;
     pagination.hidden = true;
-    mostrarEstado(grid, "Buscando restaurantes…");
-    grid.setAttribute("aria-busy", "true");
+    seleccionar("#result-count").textContent = "Buscando restaurantes…";
+    const terminarCarga = MesaUI.skeleton(grid, "Buscando restaurantes…", {
+      tipo: "restaurant", cantidad: home ? 4 : 3, cuadricula: true,
+    });
     const values = new FormData(form);
     const query = home
       ? seleccionar("#query").value.trim()
@@ -173,7 +175,7 @@
       seleccionar("#result-count").textContent = "";
       mostrarEstado(errorBox, error.message, buscarRestaurantes);
     } finally {
-      if (current === controller) grid.removeAttribute("aria-busy");
+      terminarCarga();
     }
   }
   if (home) {

@@ -16,6 +16,113 @@
   } = MesaUI;
   let validatedUser = false;
   let formVersion = 0;
+  let bibliotecaGoogle;
+
+  // ==========================================
+  // Cargar Google Identity Services cuando se abre un formulario de acceso
+  // ==========================================
+  function cargarBibliotecaGoogle() {
+    if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+    if (!bibliotecaGoogle) {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      bibliotecaGoogle = new Promise((resolve, reject) => {
+        script.addEventListener("load", () => {
+          const identidad = window.google?.accounts?.id;
+          if (identidad) resolve(identidad);
+          else reject(new Error("Google no pudo cargar el acceso."));
+        }, { once: true });
+        script.addEventListener("error", () => reject(new Error("Google no pudo cargar el acceso.")), { once: true });
+        document.head.append(script);
+      }).catch((error) => {
+        script.remove();
+        bibliotecaGoogle = null;
+        throw error;
+      });
+    }
+    return bibliotecaGoogle;
+  }
+
+  // ==========================================
+  // Guardar la sesión de MesaSpot y cerrar el formulario vigente
+  // ==========================================
+  function cerrarConSesion(datos, recordar) {
+    validatedUser = true;
+    MesaAPI.saveSession(datos, recordar);
+    seleccionar("#modal")?.close();
+  }
+
+  // ==========================================
+  // Mostrar el botón oficial y enviar al backend la credencial recibida
+  // ==========================================
+  function agregarAccesoGoogle(contenido, version, division, estado) {
+    const area = crearElemento("div", "auth-google");
+    area.hidden = true;
+    division.hidden = true;
+    const boton = crearElemento("div", "auth-google-button");
+    const aviso = crearElemento("p", "register-google-note");
+    aviso.setAttribute("role", "status");
+    aviso.hidden = true;
+    area.append(boton, aviso);
+    contenido.append(area, division);
+    const vigente = () => version === formVersion && area.isConnected && seleccionar("#modal")?.open;
+
+    // ==========================================
+    // Preparar la ventana de Google para este formulario
+    // ==========================================
+    async function prepararBoton() {
+      try {
+        const { data } = await MesaAPI.request("/auth/google/config");
+        if (!vigente() || !data?.clientId) return;
+        const identidad = await cargarBibliotecaGoogle();
+        if (!vigente()) return;
+        const nonce = crypto.randomUUID();
+        area.hidden = false;
+        division.hidden = false;
+        identidad.initialize({
+          client_id: data.clientId,
+          ux_mode: "popup",
+          nonce,
+          callback: recibirCredencial,
+        });
+        const ancho = Math.floor(boton.getBoundingClientRect().width) || 280;
+        identidad.renderButton(boton, { theme: "outline", size: "large", text: "continue_with", width: Math.min(400, ancho), locale: "es" });
+
+        // ==========================================
+        // Convertir la identidad verificada de Google en una sesión de MesaSpot
+        // ==========================================
+        async function recibirCredencial({ credential }) {
+          if (!vigente() || !credential || estado.ocupado || estado.formularioOcupado()) return;
+          const credencial = { credential, nonce };
+          estado.ocupado = true;
+          boton.inert = true;
+          mostrarMensaje(aviso, "Conectando con Google…");
+          try {
+            const { data } = await MesaAPI.request("/auth/google", { method: "POST", body: credencial });
+            if (vigente()) cerrarConSesion(data, estado.recordar());
+          } catch (error) {
+            if (!vigente()) return;
+            if (error.status === 409 && error.details?.vincular) {
+              abrirAutenticacion("login", { ...credencial, email: error.details.email });
+              return;
+            }
+            mostrarMensaje(aviso, error.message, true);
+          } finally {
+            estado.ocupado = false;
+            boton.inert = false;
+          }
+        }
+      } catch {
+        if (!vigente()) return;
+        area.hidden = false;
+        mostrarMensaje(aviso, "El acceso con Google no está disponible en este momento.", true);
+      }
+    }
+
+    prepararBoton();
+  }
+
   // El avatar comparte el mismo fallback de iniciales en el header y en el perfil.
   // ==========================================
   // Crear el avatar con foto o iniciales
@@ -167,23 +274,10 @@
         "Completa tus datos para descubrir los mejores restaurantes de Lima y compartir tu experiencia.",
       ),
     );
-    const google = crearBoton(
-      "Registrarse con Google",
-      () => {},
-      "register-google",
-    );
-    google.prepend(MesaIcons.icon("circle-user-round"));
-    google.disabled = true;
-    google.setAttribute("aria-describedby", "register-google-note");
-    const googleNote = crearElemento(
-      "p",
-      "register-google-note",
-      "El registro con Google estará disponible próximamente.",
-    );
-    googleNote.id = "register-google-note";
     const divider = crearElemento("div", "auth-divider register-divider");
     divider.append(crearElemento("span", "", "o regístrate con tu correo"));
-    content.append(google, googleNote, divider);
+    const estadoGoogle = { ocupado: false, formularioOcupado: () => saving, recordar: () => false };
+    agregarAccesoGoogle(content, version, divider, estadoGoogle);
     const form = crearElemento("form", "register-form");
     form.noValidate = true;
     const fields = {},
@@ -482,7 +576,7 @@
     // ==========================================
     const enviarRegistro = async (event) => {
       event.preventDefault();
-      if (saving) return;
+      if (saving || estadoGoogle.ocupado) return;
       submitted = true;
       const results = Object.keys(fields).map(validarCampo);
       if (results.includes(false)) {
@@ -561,7 +655,7 @@
   // ==========================================
   // Abrir el inicio de sesión o dirigir al registro
   // ==========================================
-  function abrirAutenticacion(mode = "login") {
+  function abrirAutenticacion(mode = "login", vinculo = null) {
     if (mode === "register") return abrirRegistro();
     const version = ++formVersion;
     // La clase register-modal reutiliza el diseño del registro y hace que el modal solo se cierre con la X (ver app.js).
@@ -583,24 +677,14 @@
         "Bienvenido de nuevo. Ingresa a tu cuenta para continuar.",
       ),
     );
-    // El acceso con Google aún no existe: se muestra identificado y deshabilitado.
-    const google = crearBoton(
-      "Continuar con Google",
-      () => {},
-      "register-google",
-    );
-    google.prepend(MesaIcons.icon("circle-user-round"));
-    google.disabled = true;
-    google.setAttribute("aria-describedby", "login-google-note");
-    const googleNote = crearElemento(
-      "p",
-      "register-google-note",
-      "El acceso con Google estará disponible próximamente.",
-    );
-    googleNote.id = "login-google-note";
-    const divider = crearElemento("div", "auth-divider register-divider");
-    divider.append(crearElemento("span", "", "o continúa con tu correo"));
-    content.append(google, googleNote, divider);
+    const estadoGoogle = { ocupado: false, formularioOcupado: () => submit.disabled, recordar: () => remember.checked };
+    if (vinculo) {
+      content.append(crearElemento("p", "auth-feedback", "Confirma tu contraseña de MesaSpot para vincular esta cuenta con Google."));
+    } else {
+      const divider = crearElemento("div", "auth-divider register-divider");
+      divider.append(crearElemento("span", "", "o continúa con tu correo"));
+      agregarAccesoGoogle(content, version, divider, estadoGoogle);
+    }
 
     const form = crearElemento("form", "register-form login-form");
     form.noValidate = true;
@@ -693,6 +777,11 @@
       "current-password",
     );
 
+    if (vinculo) {
+      fields.email.value = vinculo.email;
+      fields.email.readOnly = true;
+    }
+
     // Fila de opciones: en escritorio van en una línea; en móvil el enlace baja (ver auth.css).
     const options = crearElemento("div", "login-options");
     const rememberLabel = crearElemento(
@@ -737,6 +826,7 @@
     // ==========================================
     const enviarInicioDeSesion = async (event) => {
       event.preventDefault();
+      if (submit.disabled || estadoGoogle.ocupado) return;
       // Se validan ambos campos antes de llamar a la API.
       const valid = [validarCampo("email"), validarCampo("password")].every(
         Boolean,
@@ -752,18 +842,18 @@
           email: fields.email.value.trim(),
           password: fields.password.value,
         };
-        const result = await MesaAPI.request("/auth/login", {
+        const result = await MesaAPI.request(vinculo ? "/auth/google" : "/auth/login", {
           method: "POST",
-          body,
+          body: vinculo
+            ? { credential: vinculo.credential, nonce: vinculo.nonce, password: body.password }
+            : body,
         });
-        validatedUser = true;
-        MesaAPI.saveSession(result.data, remember.checked);
-        if (
-          version === formVersion &&
-          seleccionar("#modal-content") === content &&
-          form.isConnected
-        )
-          seleccionar("#modal").close();
+        if (version === formVersion && form.isConnected && seleccionar("#modal")?.open) {
+          cerrarConSesion(result.data, remember.checked);
+        } else if (!vinculo && version === formVersion) {
+          validatedUser = true;
+          MesaAPI.saveSession(result.data, remember.checked);
+        }
       } catch (error) {
         if (form.isConnected) mostrarMensaje(status, error.message, true);
       } finally {
@@ -773,18 +863,15 @@
     };
 
     form.addEventListener("submit", enviarInicioDeSesion);
-    const switcher = crearElemento(
-      "p",
-      "register-switch",
-      "¿No tienes cuenta? ",
-    );
+    const switcher = crearElemento("p", "register-switch", vinculo ? "" : "¿No tienes cuenta? ");
     switcher.append(
       crearBoton(
-        "Regístrate aquí",
-        () => abrirAutenticacion("register"),
+        vinculo ? "Volver al inicio de sesión" : "Regístrate aquí",
+        () => abrirAutenticacion(vinculo ? "login" : "register"),
         "auth-link",
       ),
     );
+    if (vinculo) submit.textContent = "Vincular cuenta";
     content.append(form, switcher);
   }
   // ==========================================
