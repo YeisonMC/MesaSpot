@@ -60,8 +60,8 @@
       tipo: "promotion", cantidad: 2, cuadricula: true,
     });
     try {
-      const { data } = await MesaAPI.request("/promotions?limit=2");
-      const tarjetas = await Promise.all(data.slice(0, 2).map(crearTarjeta));
+      const { data } = await MesaAPI.request("/promotions?availableNow=true&limit=2");
+      const tarjetas = await Promise.all(data.filter(({ availableNow }) => availableNow === true).map(crearTarjeta));
       grid.replaceChildren(...tarjetas);
       if (!tarjetas.length)
         grid.append(element("p", "home-promotion-message", "Por ahora no hay promociones publicadas."));

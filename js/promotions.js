@@ -223,7 +223,8 @@
       tipo: "promotion", cantidad: 3, cuadricula: true,
     });
     try {
-      const promociones = await MesaAPI.all("/promotions");
+      const respuesta = await MesaAPI.all("/promotions", { availableNow: true });
+      const promociones = respuesta.filter(({ availableNow }) => availableNow === true);
       const restaurantes = [
         ...new Set(promociones.map((promocion) => promocion.restaurantId)),
       ];
@@ -370,7 +371,6 @@
     const [minimo, maximo] =
       rangosDePrecio[valorDeFiltro("price")] || rangosDePrecio[""];
     const orden = valorDeFiltro("sort");
-    const soloDisponibles = filtroMarcado("available");
     const soloDestacadas = filtroMarcado("featured");
     return catalogo
       .filter((datos) => {
@@ -382,7 +382,6 @@
             datos.tipos.some((t) => tiposAceptados.includes(t))) &&
           precio >= minimo &&
           precio <= maximo &&
-          (!soloDisponibles || datos.promocion.availableNow) &&
           (!soloDestacadas || datos.promocion.featured)
         );
       })
