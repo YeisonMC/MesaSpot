@@ -454,12 +454,22 @@ dialog.auth-modal.register-modal {
 .auth-google {
   margin-top: 22px;
 }
-.auth-google-button {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
+.auth-google-option {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
+}
+.auth-google-button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.auth-google-label {
+  font-size: 14px;
+  font-weight: 600;
 }
 .register-google-note {
   margin-top: 6px;
