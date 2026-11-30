@@ -54,6 +54,23 @@
   }
 
   // ==========================================
+  // Reutilizar el logo de la cabecera en los modales de acceso
+  // ==========================================
+  function crearMarcaDeAcceso() {
+    const marca = crearElemento("div", "register-brand");
+    const logo = crearElemento("img", "register-brand-logo");
+    logo.src = seleccionar(".header .brand-logo")?.src ||
+      "https://res.cloudinary.com/dtsfiwmzt/image/upload/v1793635050/Logo_sin_fondo_d4ibca.png";
+    logo.alt = "";
+    logo.width = 36;
+    logo.height = 36;
+    const nombre = crearElemento("span");
+    nombre.append(crearElemento("span", "register-brand-accent", "Mesa"), "Spot");
+    marca.append(logo, nombre);
+    return marca;
+  }
+
+  // ==========================================
   // Mostrar el botón oficial y enviar al backend la credencial recibida
   // ==========================================
   function agregarAccesoGoogle(contenido, version, division, estado) {
@@ -87,7 +104,7 @@
           callback: recibirCredencial,
         });
         const ancho = Math.floor(boton.getBoundingClientRect().width) || 280;
-        identidad.renderButton(boton, { theme: "outline", size: "large", text: "continue_with", width: Math.min(400, ancho), locale: "es" });
+        identidad.renderButton(boton, { theme: "outline", size: "large", text: "continue_with", width: Math.max(1, Math.min(400, ancho - 8)), shape: "pill", locale: "es" });
 
         // ==========================================
         // Convertir la identidad verificada de Google en una sesión de MesaSpot
@@ -261,10 +278,7 @@
     const version = ++formVersion;
     const content = abrirModal("Crea tu cuenta", "auth-modal register-modal");
     const heading = content.firstElementChild;
-    const brand = crearElemento("div", "register-brand", "MesaSpot");
-    const brandIcon = crearElemento("span", "brand-icon");
-    brandIcon.append(MesaIcons.icon("chef-hat"));
-    brand.prepend(brandIcon);
+    const brand = crearMarcaDeAcceso();
     content.prepend(brand);
     heading.classList.add("register-title");
     content.append(
@@ -664,10 +678,7 @@
       "auth-modal register-modal login-modal",
     );
     const heading = content.firstElementChild;
-    const brand = crearElemento("div", "register-brand", "MesaSpot");
-    const brandIcon = crearElemento("span", "brand-icon");
-    brandIcon.append(MesaIcons.icon("chef-hat"));
-    brand.prepend(brandIcon);
+    const brand = crearMarcaDeAcceso();
     content.prepend(brand);
     heading.classList.add("register-title");
     content.append(

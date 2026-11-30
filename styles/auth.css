@@ -403,6 +403,7 @@ dialog.auth-modal.register-modal {
 }
 .register-modal #modal-content {
   max-height: calc(100dvh - 96px);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -431,10 +432,13 @@ dialog.auth-modal.register-modal {
   font-size: 24px;
   font-weight: 700;
 }
-.register-brand .brand-icon {
+.register-brand-logo {
+  flex: 0 0 36px;
   width: 36px;
   height: 36px;
+  object-fit: contain;
 }
+.register-brand-accent { color: var(--accent-dark); }
 .register-modal .register-title {
   margin: 0 0 8px;
   padding: 0;
@@ -451,7 +455,9 @@ dialog.auth-modal.register-modal {
   margin-top: 22px;
 }
 .auth-google-button {
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
   display: flex;
   justify-content: center;
 }
@@ -669,7 +675,7 @@ dialog.auth-modal.login-modal {
 }
 .login-modal #modal-content {
   padding-inline: 6px;
-  scrollbar-gutter: auto;
+  scrollbar-gutter: stable;
 }
 /* Centra la X en su botón. El selector largo gana a una regla de integration.css. */
 dialog.auth-modal.login-modal .modal-close,
