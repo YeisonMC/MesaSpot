@@ -31,13 +31,15 @@
   <script defer src="js/auth.js"></script>
   <script defer src="js/favoritos.js"></script>
   <script defer src="js/restaurants.js"></script>
+  <script defer src="js/inicio.js"></script>
   <link rel="stylesheet" href="styles/navbar.css" />
   <link rel="stylesheet" href="styles/favorites.css" />
   <link rel="stylesheet" href="styles/asistente.css" />
+  <link rel="stylesheet" href="styles/inicio.css" />
   <script defer src="js/asistente.js"></script>
 </head>
 
-<body>
+<body class="home-page">
   <header class="header" id="inicio">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="MesaSpot, inicio">
@@ -103,14 +105,14 @@
       </div>
     </section>
     <section class="discovery container" id="restaurantes" aria-labelledby="categories-title">
-      <div data-aos="fade-up">
+      <div class="home-categories">
         <h2 id="categories-title">Explorar por categorías</h2>
         <div class="categories" id="categories" role="group" aria-label="Filtrar por categoría"></div>
       </div>
       <div class="section-heading">
         <h2 id="results-title">Descubre restaurantes</h2>
         <a class="text-link" id="show-all" href="pages/restaurantes/restaurantes.html">
-          Ver todos los destacados <i data-lucide="arrow-right" aria-hidden="true"></i>
+          Ver todos los restaurantes <i data-lucide="arrow-right" aria-hidden="true"></i>
         </a>
       </div>
       <p class="sr-only" id="result-count" role="status" aria-live="polite"></p>
@@ -127,6 +129,47 @@
           Activa JavaScript para ver los restaurantes y utilizar los filtros.
         </p>
       </noscript>
+    </section>
+    <section class="home-promotions" aria-labelledby="home-promotions-title">
+      <div class="container">
+        <div class="section-heading home-heading">
+          <div>
+            <h2 id="home-promotions-title">Promociones para compartir</h2>
+            <p>Encuentra ofertas en los restaurantes de Lima.</p>
+          </div>
+          <a class="text-link" href="pages/promociones/promociones.html">
+            Ver todas las promociones <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="home-promotion-grid" id="home-promotions"></div>
+        <noscript><p>Consulta las ofertas en la página de promociones.</p></noscript>
+      </div>
+    </section>
+    <section class="home-districts container" aria-labelledby="home-districts-title">
+      <div class="section-heading home-heading">
+        <div>
+          <h2 id="home-districts-title">Explora Lima por distrito</h2>
+          <p>Encuentra tu próxima mesa en la zona que prefieras.</p>
+        </div>
+      </div>
+      <div class="home-district-grid">
+        <a class="home-district home-district--miraflores" href="pages/restaurantes/restaurantes.html?district=Miraflores">
+          <span><i data-lucide="map-pin" aria-hidden="true"></i> Miraflores</span>
+          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <a class="home-district home-district--barranco" href="pages/restaurantes/restaurantes.html?district=Barranco">
+          <span><i data-lucide="map-pin" aria-hidden="true"></i> Barranco</span>
+          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <a class="home-district home-district--san-isidro" href="pages/restaurantes/restaurantes.html?district=San%20Isidro">
+          <span><i data-lucide="map-pin" aria-hidden="true"></i> San Isidro</span>
+          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <a class="home-district home-district--pueblo-libre" href="pages/restaurantes/restaurantes.html?district=Pueblo%20Libre">
+          <span><i data-lucide="map-pin" aria-hidden="true"></i> Pueblo Libre</span>
+          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        </a>
+      </div>
     </section>
   </main>
   <footer class="footer">

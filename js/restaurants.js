@@ -29,6 +29,8 @@
     Cafeterías: "CAFETERIAS",
     Tradicional: "PERUANA_TRADICIONAL",
     Fusión: "FUSION_ASIATICA",
+    "Fusión asiática": "FUSION_ASIATICA",
+    Internacional: "INTERNACIONAL",
     Mexicano: "MEXICANA",
     Mexicana: "MEXICANA",
     Italiana: "ITALIANA",
@@ -180,21 +182,29 @@
   }
   if (home) {
     const categories = [
-      ["", "Todos"],
-      ["PERUANA_TRADICIONAL", "Tradicional"],
-      ["FUSION_ASIATICA", "Fusión"],
-      ["MARISCOS", "Mariscos"],
-      ["DESAYUNOS", "Desayunos"],
-      ["CARNES", "Carnes"],
-      ["INTERNACIONAL", "Internacional"],
-      ["MEXICANA", "Mexicana"],
+      ["", "Todas", "layout-grid"],
+      ["CRIOLLA", "Criolla", "cooking-pot"],
+      ["CHIFA", "Chifa", "soup"],
+      ["POLLERIA", "Pollería", "drumstick"],
+      ["MAKIS", "Makis", "utensils"],
+      ["MARISCOS", "Mariscos", "fish"],
+      ["CARNES", "Carnes", "beef"],
+      ["DESAYUNOS", "Desayunos", "egg-fried"],
+      ["CAFETERIAS", "Cafeterías", "coffee"],
+      ["PERUANA_TRADICIONAL", "Peruana tradicional", "chef-hat"],
+      ["FUSION_ASIATICA", "Fusión asiática", "flame"],
+      ["MEXICANA", "Mexicana", "sandwich"],
+      ["ITALIANA", "Italiana", "pizza"],
+      ["JAPONESA", "Japonesa", "utensils"],
+      ["INTERNACIONAL", "Internacional", "globe"],
     ];
-    categories.forEach(([value, text]) => {
+    const categoryGroup = seleccionar("#categories");
+    categories.forEach(([value, text, icon]) => {
       const b = MesaUI.button(
         text,
         () => {
           category = value;
-          seleccionar("#categories")
+          categoryGroup
             .querySelectorAll("button")
             .forEach((node) =>
               node.setAttribute("aria-pressed", String(node === b)),
@@ -204,12 +214,20 @@
         "category",
       );
       b.setAttribute("aria-pressed", String(!value));
-      seleccionar("#categories").append(b);
+      b.prepend(MesaIcons.icon(icon));
+      categoryGroup.append(b);
     });
+  }
+  if (!home) {
+    const district = form.elements.district;
+    const initialDistrict = new URLSearchParams(location.search).get("district");
+    if ([...district.options].some((option) => option.value === initialDistrict))
+      district.value = initialDistrict;
   }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     buscarRestaurantes();
+    if (home) seleccionar("#results-title").scrollIntoView({ block: "start" });
   });
   seleccionar("#sort")?.addEventListener("change", buscarRestaurantes);
   seleccionar("#reset-filters").addEventListener("click", () => {

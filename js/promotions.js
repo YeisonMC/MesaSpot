@@ -223,7 +223,8 @@
       tipo: "promotion", cantidad: 3, cuadricula: true,
     });
     try {
-      const promociones = await MesaAPI.all("/promotions");
+      const respuesta = await MesaAPI.all("/promotions", { availableNow: true });
+      const promociones = respuesta.filter(({ availableNow }) => availableNow === true);
       const restaurantes = [
         ...new Set(promociones.map((promocion) => promocion.restaurantId)),
       ];
@@ -252,6 +253,7 @@
       llenarDistritos();
       cargandoCatalogo = false;
       await mostrarPromociones();
+      if (carga === cargaDelCatalogo) abrirPromocionDesdeEnlace();
     } catch (error) {
       if (carga !== cargaDelCatalogo) return;
       catalogo = [];
@@ -369,7 +371,6 @@
     const [minimo, maximo] =
       rangosDePrecio[valorDeFiltro("price")] || rangosDePrecio[""];
     const orden = valorDeFiltro("sort");
-    const soloDisponibles = filtroMarcado("available");
     const soloDestacadas = filtroMarcado("featured");
     return catalogo
       .filter((datos) => {
@@ -381,7 +382,6 @@
             datos.tipos.some((t) => tiposAceptados.includes(t))) &&
           precio >= minimo &&
           precio <= maximo &&
-          (!soloDisponibles || datos.promocion.availableNow) &&
           (!soloDestacadas || datos.promocion.featured)
         );
       })
@@ -844,5 +844,15 @@
     ?.addEventListener("click", restablecerFiltrosDePromociones);
   revisarImagenDelHero();
   cargarTiposDeComida();
+  // ==========================================
+  // Abrir el detalle de la promoción enlazada desde Inicio
+  // ==========================================
+  function abrirPromocionDesdeEnlace() {
+    const id = new URLSearchParams(location.search).get("promocion");
+    if (!id) return;
+    const datos = catalogo.find(({ promocion }) => promocion._id === id);
+    if (datos) abrirDetalleDePromocion(datos);
+  }
+
   cargarCatalogoDePromociones();
 })();
