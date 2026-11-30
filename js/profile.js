@@ -457,7 +457,7 @@
     );
     const list = crearElemento("div", "profile-reviews-list");
     host.append(list);
-    mostrarEstado(list, "Cargando tus reseñas…");
+    const terminarCarga = MesaUI.skeleton(list, "Cargando tus reseñas…", { cantidad: 2 });
     try {
       const records = await MesaAPI.all(
         "/users/me/reviews",
@@ -540,6 +540,8 @@
     } catch (error) {
       if (version === viewVersion)
         mostrarEstado(list, error.message, mostrarMisResenas);
+    } finally {
+      terminarCarga();
     }
   }
   // ==========================================
@@ -602,13 +604,19 @@
     const resultados = crearElemento("div", "profile-favorites-results");
     panel.append(crearCabeceraDePerfil("Favoritos", ""), resultados);
     host.replaceChildren(panel);
-    mostrarEstado(resultados, "Cargando favoritos…");
+    const rejilla = crearElemento("div", "restaurant-grid");
+    resultados.append(rejilla);
+    const terminarCarga = MesaUI.skeleton(rejilla, "Cargando favoritos…", {
+      tipo: "restaurant", cantidad: 2, cuadricula: true,
+    });
     try {
       const restaurantes = await MesaFavoritos.listar();
       if (version === viewVersion) pintarFavoritos(panel, restaurantes, true);
     } catch (error) {
       if (version === viewVersion)
         mostrarEstado(resultados, error.message, mostrarMisFavoritos);
+    } finally {
+      terminarCarga();
     }
   }
 
@@ -703,11 +711,11 @@
   seleccionar("#profile-logout").addEventListener("click", () =>
     MesaAPI.logout(),
   );
-  mostrarEstado(seleccionar("#profile-status"), "Cargando tu perfil…");
+  const terminarCargaDePerfil = MesaUI.skeleton(seleccionar("#profile-status"), "Cargando tu perfil…");
   MesaAuth.ready.then((verified) => {
     actualizarPerfilSegunSesion(verified);
     window.addEventListener("mesa:session", (event) =>
       actualizarPerfilSegunSesion(event.detail),
     );
-  });
+  }).finally(terminarCargaDePerfil);
 })();

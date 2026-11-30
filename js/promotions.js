@@ -42,6 +42,7 @@
   let catalogo = [];
   let paginaActual = 1;
   let cargaDelCatalogo = 0;
+  let cargandoCatalogo = false;
   let operacionDeLista = 0;
   let operacionDeDetalle = 0;
   let cargaDePlatos = null;
@@ -209,6 +210,8 @@
   // ==========================================
   async function cargarCatalogoDePromociones() {
     const carga = ++cargaDelCatalogo;
+    cargandoCatalogo = true;
+    ++operacionDeLista;
     contextosDeRestaurante.clear();
     fotosDePromocion.clear();
     platosDeRestaurante.clear();
@@ -216,7 +219,9 @@
     vacio.hidden = true;
     paginacion.hidden = true;
     contador.textContent = "";
-    MesaUI.state(lista, "Cargando promociones…");
+    const terminarCarga = MesaUI.skeleton(lista, "Cargando promociones…", {
+      tipo: "promotion", cantidad: 3, cuadricula: true,
+    });
     try {
       const promociones = await MesaAPI.all("/promotions");
       const restaurantes = [
@@ -245,6 +250,7 @@
       );
       paginaActual = 1;
       llenarDistritos();
+      cargandoCatalogo = false;
       await mostrarPromociones();
     } catch (error) {
       if (carga !== cargaDelCatalogo) return;
@@ -254,6 +260,9 @@
         error.message || "No pudimos cargar las promociones.",
         cargarCatalogoDePromociones,
       );
+    } finally {
+      if (carga === cargaDelCatalogo) cargandoCatalogo = false;
+      terminarCarga();
     }
   }
 
@@ -549,6 +558,7 @@
   // Mostrar la página actual del resultado filtrado
   // ==========================================
   async function mostrarPromociones() {
+    if (cargandoCatalogo) return;
     const operacion = ++operacionDeLista;
     const filtradas = obtenerPromocionesFiltradas();
     contador.textContent =
@@ -573,17 +583,23 @@
     paginaActual = Math.min(Math.max(paginaActual, 1), totalDePaginas);
     const inicio = (paginaActual - 1) * PROMOCIONES_POR_PAGINA;
     const pagina = filtradas.slice(inicio, inicio + PROMOCIONES_POR_PAGINA);
-    // Las fotos se consultan solo para las tarjetas de la página visible.
-    // Orden: foto de la promoción, foto de un plato incluido, miniatura o portada.
-    await Promise.all(
-      pagina.map(async (datos) => {
-        datos.foto = await elegirFotoDePromocion(datos);
-      }),
-    );
-    // Si el usuario cambió de filtro mientras llegaban las fotos, esta respuesta ya no sirve.
-    if (operacion !== operacionDeLista) return;
-    lista.replaceChildren(...pagina.map(crearTarjetaDePromocion));
-    MesaUI.paginate(paginacion, paginaActual, totalDePaginas, irAPagina);
+    const terminarCarga = MesaUI.skeleton(lista, "Preparando promociones…", {
+      tipo: "promotion", cantidad: Math.min(3, pagina.length), cuadricula: true,
+    });
+    paginacion.hidden = true;
+    try {
+      // La foto puede venir de la promoción, de un plato o del restaurante.
+      await Promise.all(
+        pagina.map(async (datos) => {
+          datos.foto = await elegirFotoDePromocion(datos);
+        }),
+      );
+      if (operacion !== operacionDeLista) return;
+      lista.replaceChildren(...pagina.map(crearTarjetaDePromocion));
+      MesaUI.paginate(paginacion, paginaActual, totalDePaginas, irAPagina);
+    } finally {
+      terminarCarga();
+    }
   }
 
   // ==========================================
@@ -758,9 +774,7 @@
     const operacion = ++operacionDeDetalle;
     const contenido = MesaUI.modal(datos.promocion.title, "wide-modal");
     const titulo = contenido.firstElementChild;
-    contenido.append(
-      MesaUI.element("p", "modal-description", "Cargando detalle…"),
-    );
+    const terminarCarga = MesaUI.skeleton(contenido, "Cargando detalle…", { conservar: true });
     // El diálogo se reutiliza: si se abrió otro contenido, esta respuesta se descarta.
     const sigueAbierto = () =>
       operacion === operacionDeDetalle && titulo.isConnected;
@@ -779,6 +793,8 @@
           : error.message || "No pudimos cargar el detalle.",
         noDisponible ? undefined : () => abrirDetalleDePromocion(datos),
       );
+    } finally {
+      terminarCarga();
     }
   }
 

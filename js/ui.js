@@ -4,6 +4,7 @@
 
 (() => {
   "use strict";
+  const cargasVisibles = new WeakMap();
   const labels = {
     CRIOLLA: "Criolla",
     CHIFA: "Chifa",
@@ -341,6 +342,54 @@
     form.append(wrap);
     return input;
   }
+  // ==========================================
+  // Mostrar un esqueleto mientras llegan los datos y retirarlo al finalizar
+  // ==========================================
+  function mostrarEsqueleto(contenedor, mensaje, { tipo = "fila", cantidad = 1, cuadricula = false, conservar = false } = {}) {
+    cargasVisibles.get(contenedor)?.remove();
+    const esqueleto = crearElemento("div", "loading-skeleton" + (cuadricula ? " loading-skeleton-grid" : ""));
+    const aviso = crearElemento("p", "sr-only", mensaje);
+    aviso.setAttribute("role", "status");
+    esqueleto.append(aviso);
+
+    for (let i = 0; i < cantidad; i++) esqueleto.append(crearFormaDeCarga(tipo));
+    if (!conservar) contenedor.replaceChildren();
+    contenedor.append(esqueleto);
+    cargasVisibles.set(contenedor, esqueleto);
+    contenedor.setAttribute("aria-busy", "true");
+
+    // ==========================================
+    // Limpiar solo la carga que pertenece a esta consulta
+    // ==========================================
+    function terminarCarga() {
+      if (cargasVisibles.get(contenedor) !== esqueleto) return;
+      esqueleto.remove();
+      cargasVisibles.delete(contenedor);
+      contenedor.removeAttribute("aria-busy");
+    }
+    return terminarCarga;
+  }
+
+  // ==========================================
+  // Dibujar las formas que anticipan el contenido de la vista
+  // ==========================================
+  function crearFormaDeCarga(tipo) {
+    const marco = crearElemento("div", "loading-placeholder loading-placeholder-" + tipo);
+    const lineas = crearElemento("div", "loading-placeholder-lines");
+    marco.setAttribute("aria-hidden", "true");
+    if (["restaurant", "promotion", "ficha", "reserva"].includes(tipo)) {
+      marco.append(crearElemento("div", "loading-shape loading-placeholder-image"));
+    }
+    if (tipo === "mesas") {
+      for (let i = 0; i < 4; i++) marco.append(crearElemento("span", "loading-shape"));
+      return marco;
+    }
+    for (const forma of ["etiqueta", "titulo", "texto", "accion"]) {
+      lineas.append(crearElemento("span", "loading-shape loading-line-" + forma));
+    }
+    marco.append(lineas);
+    return marco;
+  }
   window.MesaUI = {
     $: seleccionar,
     element: crearElemento,
@@ -354,6 +403,7 @@
     pageUrl: rutaDePagina,
     detailUrl: rutaDeFicha,
     state: mostrarEstado,
+    skeleton: mostrarEsqueleto,
     card: crearTarjetaDeRestaurante,
     modal: abrirModal,
     feedback: mostrarMensaje,

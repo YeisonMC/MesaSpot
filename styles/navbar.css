@@ -46,6 +46,35 @@
   white-space: nowrap;
   font-size: 14px;
 }
+.header .navigation > a {
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.header .navigation > a[aria-current] {
+  color: var(--accent-dark);
+}
+@media (min-width: 1025px) {
+  .header .navigation > a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 5px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease;
+  }
+  .header .navigation > a:is(:hover, :focus-visible, [aria-current])::after {
+    transform: scaleX(1);
+  }
+  .header .navigation > a[aria-current]::after {
+    animation: nav-indicator 220ms ease-out;
+  }
+}
+@keyframes nav-indicator {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .header .nav-mobile-account {
   display: none;
 }
@@ -145,14 +174,15 @@
     border-radius: 9px;
     font-size: 15px;
   }
-  .header .navigation .active {
-    background: #fff0e7;
-  }
-  .header .navigation .active::after {
-    display: none;
-  }
   .header .navigation > :is(a, button):hover {
     background: #fbf5ef;
+  }
+  .header .navigation > a[aria-current] {
+    background: var(--soft);
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .header.menu-open .navigation > a[aria-current] {
+    animation: nav-reveal 220ms ease-out;
   }
   .header .nav-mobile-account {
     display: grid;
@@ -208,8 +238,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .header.menu-open .navigation {
+  .header.menu-open .navigation,
+  .header.menu-open .navigation > a[aria-current],
+  .header .navigation > a[aria-current]::after {
     animation: none;
+  }
+  .header .navigation > a,
+  .header .navigation > a::after {
+    transition: none;
   }
 }
 /* =========================================
