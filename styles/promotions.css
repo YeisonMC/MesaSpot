@@ -412,9 +412,10 @@
 }
 
 /* Paginación visual del resultado filtrado. */
-.pagination {
+.pagination:not([hidden]) {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 40px;
 }
@@ -425,21 +426,29 @@
   min-height: 37px;
   padding: 7px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: white;
+  color: var(--ink);
   border-radius: 8px;
   font-weight: 700;
 }
 .pagination button[aria-current="page"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: white;
 }
 .pagination button:disabled {
-  opacity: 0.35;
+  background: var(--paper);
+  color: var(--muted);
   cursor: default;
 }
-.pagination button:not(:disabled):hover {
+.pagination button:not(:disabled):not([aria-current]):hover {
+  background: var(--soft);
   border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.pagination button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
 }
 
 /* Detalle de la promoción en el diálogo. */
