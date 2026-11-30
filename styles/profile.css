@@ -574,3 +574,38 @@
     padding: 15px;
   }
 }
+
+/* Métodos de pago guardados */
+.profile-payment-methods { display: grid; gap: 12px; }
+.profile-payment-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.profile-payment-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--accent-dark);
+  background: var(--soft);
+}
+.profile-payment-card h2 { font-size: 17px; line-height: 1.25; }
+.profile-payment-card p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.profile-payment-card button { min-height: 44px; }
+.profile-payment-remove {
+  padding: 8px 16px;
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.profile-payment-card button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 420px) {
+  .profile-payment-card { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .profile-payment-card button { grid-column: 1 / -1; width: 100%; }
+}

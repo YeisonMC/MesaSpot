@@ -68,7 +68,7 @@
   // Abrir la vista del perfil indicada por el enlace
   // ==========================================
   function seleccionarVistaDelPerfil() {
-    const view = ["profile", "reservations", "favorites", "reviews", "help"].includes(
+    const view = ["profile", "reservations", "favorites", "reviews", "payment-methods", "help"].includes(
       location.hash.slice(1),
     )
       ? location.hash.slice(1)
@@ -81,8 +81,84 @@
     if (view === "reservations") mostrarMisReservas();
     else if (view === "favorites") mostrarMisFavoritos();
     else if (view === "reviews") mostrarMisResenas();
+    else if (view === "payment-methods") mostrarMetodosDePago();
     else if (view === "help") mostrarAyudaDelPerfil();
     else mostrarFormularioDePerfil();
+  }
+
+  // ==========================================
+  // Consultar y administrar los métodos de pago de demostración
+  // ==========================================
+  async function mostrarMetodosDePago() {
+    limpiarVistaPrevia();
+    const version = ++viewVersion;
+    const opciones = [
+      ["YAPE", "Yape", "smartphone"],
+      ["PLIN", "Plin", "smartphone"],
+      ["CARD", "Tarjeta de débito o crédito", "credit-card"],
+    ];
+    const ruta = "/users/me/payment-methods";
+    const panel = crearElemento("div", "profile-payment-methods");
+    const aviso = crearElemento("p", "auth-feedback");
+    aviso.setAttribute("role", "status");
+    aviso.hidden = true;
+    host.replaceChildren(crearCabeceraDePerfil("Métodos de pago",
+      "Guarda tus métodos de demostración. Esta sección no realiza cobros ni solicita datos bancarios."), panel, aviso);
+    const terminarCarga = MesaUI.skeleton(panel, "Cargando métodos de pago…", { cantidad: 2 });
+    const vigente = () => version === viewVersion && panel.isConnected;
+
+    // ==========================================
+    // Presentar las opciones y el estado guardado en la cuenta
+    // ==========================================
+    function pintarMetodos(guardados) {
+      panel.replaceChildren();
+      for (const [codigo, nombre, icono] of opciones) {
+        const guardado = guardados.includes(codigo);
+        const tarjeta = crearElemento("article", "profile-payment-card");
+        const marca = crearElemento("span", "profile-payment-icon");
+        marca.append(crearIcono(icono));
+        const texto = crearElemento("div");
+        texto.append(crearElemento("h2", "", nombre),
+          crearElemento("p", "", guardado ? "Guardado · Demostración" : "Disponible para guardar"));
+        const accion = crearBoton(guardado ? "Quitar" : "Guardar",
+          () => actualizarMetodo(codigo, nombre, guardado), guardado ? "profile-payment-remove" : "button");
+        accion.dataset.method = codigo;
+        accion.setAttribute("aria-label", (guardado ? "Quitar " : "Guardar ") + nombre);
+        tarjeta.append(marca, texto, accion);
+        panel.append(tarjeta);
+      }
+    }
+
+    // ==========================================
+    // Guardar o quitar un método y actualizar la vista con la respuesta de la API
+    // ==========================================
+    async function actualizarMetodo(codigo, nombre, quitar) {
+      const botones = [...panel.querySelectorAll("button")];
+      botones.forEach(boton => { boton.disabled = true; });
+      mostrarMensaje(aviso, quitar ? "Quitando método…" : "Guardando método…");
+      try {
+        const { data } = await MesaAPI.request(ruta + "/" + codigo, {
+          authenticated: true, method: quitar ? "DELETE" : "PUT",
+        });
+        if (!vigente()) return;
+        pintarMetodos(data);
+        panel.querySelector(`[data-method="${codigo}"]`)?.focus();
+        mostrarMensaje(aviso, quitar ? nombre + " retirado." : nombre + " guardado.");
+      } catch (error) {
+        if (vigente()) mostrarMensaje(aviso, error.message, true);
+      } finally {
+        botones.forEach(boton => { boton.disabled = false; });
+      }
+    }
+
+    try {
+      const { data } = await MesaAPI.request(ruta, { authenticated: true });
+      if (vigente()) pintarMetodos(data);
+    } catch (error) {
+      if (vigente()) mostrarEstado(panel, error.message, mostrarMetodosDePago);
+    } finally {
+      terminarCarga();
+    }
   }
 
   // ==========================================
