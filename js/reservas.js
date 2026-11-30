@@ -509,6 +509,10 @@
 
     availabilityLoading = true;
     availability = null;
+    mostrarMensaje("");
+    const terminarCarga = MesaUI.skeleton(elementos.mesas, "Consultando disponibilidad…", {
+      tipo: "mesas", conservar: true,
+    });
 
     try {
       await MesaAuth.ready;
@@ -521,8 +525,6 @@
         MesaAuth.open("login");
         return;
       }
-
-      mostrarMensaje("Consultando disponibilidad...");
 
       const path =
         "/restaurants/" +
@@ -611,6 +613,7 @@
       );
 
     } finally {
+      terminarCarga();
       if (requestNumber === availabilityRequest) {
         availabilityLoading = false;
       }
@@ -1172,6 +1175,12 @@
   // ==========================================
 
   async function cargarDatosIniciales() {
+    const terminarFicha = MesaUI.skeleton(seleccionar(".rv-rest"), "Cargando restaurante y sedes…", {
+      tipo: "reserva", conservar: true,
+    });
+    const terminarMesas = MesaUI.skeleton(elementos.mesas, "Cargando mesas…", {
+      tipo: "mesas", conservar: true,
+    });
     try {
       if (
         !restaurantId ||
@@ -1211,6 +1220,7 @@
 
       mostrarRestaurante();
       mostrarSedes();
+      terminarFicha();
 
       initialized = true;
 
@@ -1239,6 +1249,9 @@
       elementos.direccion.textContent = error.message;
 
       elementos.contenedorSede.hidden = true;
+    } finally {
+      terminarFicha();
+      terminarMesas();
     }
   }
 

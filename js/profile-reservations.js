@@ -171,7 +171,7 @@
       peticion = controlador;
       const { signal } = controlador;
       paginas.hidden = true;
-      mostrarEstado(lista, "Cargando tus reservas…");
+      const terminarCarga = MesaUI.skeleton(lista, "Cargando tus reservas…", { cantidad: 2 });
 
       try {
         const consulta = MesaAPI.query({ view: grupo, page: pagina, limit: 6 });
@@ -206,6 +206,8 @@
         mostrarEstado(lista, "No pudimos cargar tus reservas.", () =>
           cargarPagina(pagina),
         );
+      } finally {
+        terminarCarga();
       }
     }
 

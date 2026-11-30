@@ -10,6 +10,24 @@
   if (!toggle || !navigation) return;
   const mobile = matchMedia("(max-width: 1024px)");
 
+  // ==========================================
+  // Marcar la sección del documento que se está mostrando
+  // ==========================================
+  function marcarSeccionActual() {
+    const pagina = document.body.dataset.page;
+    const destino = {
+      restaurants: "restaurantes.html",
+      detail: "restaurantes.html",
+      reservations: "restaurantes.html",
+      promotions: "promociones.html",
+    }[pagina] || (!pagina ? "index.html" : null);
+    if (!destino) return;
+    const enlace = navigation.querySelector(`a[href$="${destino}"]`);
+    enlace?.setAttribute("aria-current", ["detail", "reservations"].includes(pagina) ? "location" : "page");
+  }
+
+  marcarSeccionActual();
+
   // En pantallas pequeñas las acciones de acceso pasan al panel de navegación.
   const account = document.createElement("div");
   account.className = "nav-mobile-account";

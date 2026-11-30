@@ -677,7 +677,7 @@
       loading = true;
       more.disabled = true;
       const requestVersion = ++loadVersion;
-      mostrarEstado(listStatus, "Cargando reseñas…");
+      const terminarCarga = MesaUI.skeleton(listStatus, "Cargando reseñas…", { cantidad: next === 1 ? 2 : 1 });
       try {
         const result = await MesaAPI.request(
           "/restaurants/" +
@@ -704,6 +704,7 @@
             cargarPaginaDeResenas(next),
           );
       } finally {
+        terminarCarga();
         loading = false;
         more.disabled = false;
       }
