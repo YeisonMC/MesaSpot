@@ -49,7 +49,7 @@
       crearElemento(
         "p",
         "modal-description",
-        "Consulta restaurantes, horarios y contactos. Las reservas y la disponibilidad de mesas aún no están habilitadas.",
+        "Elige un restaurante y consulta sus horarios. Si acepta reservas, podrás elegir la fecha, la hora y la mesa desde su ficha.",
       ),
     );
   };

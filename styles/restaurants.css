@@ -174,20 +174,28 @@
   padding: 7px;
   border: 1px solid var(--line);
   background: white;
+  color: var(--ink);
   border-radius: 8px;
   font-weight: 700;
 }
 .pagination button[aria-current="page"] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
   color: white;
 }
 .pagination button:disabled {
-  opacity: 0.35;
+  background: var(--paper);
+  color: var(--muted);
   cursor: default;
 }
-.pagination button:not(:disabled):hover {
+.pagination button:not(:disabled):not([aria-current]):hover {
+  background: var(--soft);
   border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.pagination button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
 }
 @media (max-width: 1250px) {
   .catalog-layout {

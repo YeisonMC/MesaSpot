@@ -252,6 +252,7 @@
       llenarDistritos();
       cargandoCatalogo = false;
       await mostrarPromociones();
+      if (carga === cargaDelCatalogo) abrirPromocionDesdeEnlace();
     } catch (error) {
       if (carga !== cargaDelCatalogo) return;
       catalogo = [];
@@ -844,5 +845,15 @@
     ?.addEventListener("click", restablecerFiltrosDePromociones);
   revisarImagenDelHero();
   cargarTiposDeComida();
+  // ==========================================
+  // Abrir el detalle de la promoción enlazada desde Inicio
+  // ==========================================
+  function abrirPromocionDesdeEnlace() {
+    const id = new URLSearchParams(location.search).get("promocion");
+    if (!id) return;
+    const datos = catalogo.find(({ promocion }) => promocion._id === id);
+    if (datos) abrirDetalleDePromocion(datos);
+  }
+
   cargarCatalogoDePromociones();
 })();
