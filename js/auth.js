@@ -81,11 +81,7 @@
     const aviso = crearElemento("p", "register-google-note");
     aviso.setAttribute("role", "status");
     aviso.hidden = true;
-    const opcion = crearElemento("div", "auth-google-option");
-    const etiqueta = crearElemento("span", "auth-google-label", "Continuar con Google");
-    etiqueta.setAttribute("aria-hidden", "true");
-    opcion.append(boton, etiqueta);
-    area.append(opcion, aviso);
+    area.append(boton, aviso);
     contenido.append(area, division);
     const vigente = () => version === formVersion && area.isConnected && seleccionar("#modal")?.open;
 
@@ -107,13 +103,8 @@
           nonce,
           callback: recibirCredencial,
         });
-        identidad.renderButton(boton, {
-          type: "icon",
-          theme: "outline",
-          size: "large",
-          shape: "circle",
-          locale: "es",
-        });
+        const ancho = Math.floor(boton.getBoundingClientRect().width) || 280;
+        identidad.renderButton(boton, { theme: "outline", size: "large", text: "continue_with", width: Math.max(1, Math.min(400, ancho - 8)), shape: "pill", locale: "es" });
 
         // ==========================================
         // Convertir la identidad verificada de Google en una sesión de MesaSpot
